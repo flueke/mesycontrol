@@ -19,6 +19,9 @@ class MessageFactory
     static MessagePtr make_scanbus_response(boost::uint8_t bus);
     static MessagePtr make_scanbus_request(boost::uint8_t bus);
 
+    static MessagePtr make_rc_request(boost::uint8_t bus, boost::uint8_t dev,
+        bool on_off);
+
     static MessagePtr make_read_request(boost::uint8_t bus, boost::uint8_t dev,
         boost::uint8_t par, bool mirror=false);
 
