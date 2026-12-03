@@ -12,11 +12,7 @@ find_package(Protobuf REQUIRED)
 
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
-protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${MESYCONTROL_PROTO_IN})
-add_custom_target(mesycontrol_proto DEPENDS ${PROTO_HDRS} ${PROTO_SRCS})
-
 add_library(mesycontrol SHARED)
-add_dependencies(mesycontrol mesycontrol_proto)
 target_sources(mesycontrol PRIVATE
     logging.cc
     mrc_comm.cc
@@ -25,14 +21,22 @@ target_sources(mesycontrol PRIVATE
     mrc1_request_queue.cc
     poller.cc
     protocol.cc
-    ${PROTO_SRCS}
-    ${PROTO_HDRS}
     tcp_connection.cc
     tcp_connection.cc
     tcp_connection_manager.cc
     tcp_server.cc
     ${MESYCONTROL_GLOBAL_SOURCES}
 )
+
+# Generate protobuf files and add to target
+protobuf_generate(
+    TARGET mesycontrol
+    LANGUAGE cpp
+    PROTOS ${MESYCONTROL_PROTO_IN}
+    APPEND_PATH
+    PROTOC_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}
+)
+
 # Expose the dir with generated mesycontrol.pb.h
 target_include_directories(mesycontrol PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
