@@ -4,18 +4,13 @@ endif()
 
 set(Boost_USE_MULTITHREADED ON)
 set(Boost_USE_STATIC_LIBS   OFF)
-find_package(Boost 1.67 REQUIRED COMPONENTS chrono program_options system date_time log log_setup log regex thread)
+find_package(Boost 1.87 REQUIRED COMPONENTS chrono program_options date_time log log_setup regex thread)
 find_package(Threads REQUIRED)
 
 include(FindProtobuf)
 find_package(Protobuf REQUIRED)
 
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
-
-set(PROTO_HDRS "${CMAKE_CURRENT_BINARY_DIR}/mesycontrol.pb.h")
-set(PROTO_SRCS "${CMAKE_CURRENT_BINARY_DIR}/mesycontrol.pb.cpp")
-protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${MESYCONTROL_PROTO_IN})
-message("PROTO_SRCS=${PROTO_SRCS}")
 
 add_library(mesycontrol SHARED)
 target_sources(mesycontrol PRIVATE
@@ -26,13 +21,25 @@ target_sources(mesycontrol PRIVATE
     mrc1_request_queue.cc
     poller.cc
     protocol.cc
-    ${PROTO_SRCS}
-    ${PROTO_HDRS}
     tcp_connection.cc
     tcp_connection.cc
     tcp_connection_manager.cc
     tcp_server.cc
     ${MESYCONTROL_GLOBAL_SOURCES}
+)
+
+# Generate protobuf files and add to target
+protobuf_generate(
+    TARGET mesycontrol
+    LANGUAGE cpp
+    PROTOS ${MESYCONTROL_PROTO_IN}
+    APPEND_PATH
+    PROTOC_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}
+)
+
+# Expose the dir with generated mesycontrol.pb.h
+target_include_directories(mesycontrol PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
 )
 
 target_link_libraries(mesycontrol

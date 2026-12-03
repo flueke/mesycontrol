@@ -58,6 +58,16 @@ MessagePtr MessageFactory::make_scanbus_request(boost::uint8_t bus)
   return ret;
 }
 
+MessagePtr MessageFactory::make_rc_request(boost::uint8_t bus, boost::uint8_t dev,
+    bool on_off)
+{
+  MessagePtr ret(make_message(proto::Message::REQ_RC));
+  ret->mutable_request_rc()->set_bus(bus);
+  ret->mutable_request_rc()->set_dev(dev);
+  ret->mutable_request_rc()->set_rc(on_off);
+  return ret;
+}
+
 MessagePtr MessageFactory::make_read_request(boost::uint8_t bus, boost::uint8_t dev,
     boost::uint8_t par, bool mirror)
 {
